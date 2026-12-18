@@ -1,0 +1,29 @@
+武器射程米制显示  1.1.1  |  Weapon Range in Meters
+
+一把枪标着 100 米，为什么 80 米就开始掉伤害？原版面板默认显示的是伤害衰减终点。主文件把射程改为米，并在有超距减伤的枪械上加一行有效射程。
+
+有效射程 (m)  —  超过这个距离，普通直射伤害开始降低。
+最大射程 (m)  —  按游戏默认设置，伤害在这里降到最低。更远仍可能命中。
+
+例如一把枪的有效射程为 60 米、最大射程为 100 米，超距伤害倍率为 0.5。只考虑距离，60 米保留全伤，80 米保留 75%，100 米及以后保留 50%。
+
+面板按当前武器和预览配件显示。主文件只改显示，沿用原版物品卡及哔哔小子界面。自行绘制属性或过滤额外行的 UI 可能无法显示两行。
+
+可选文件  |  VATS 动态锁敌距离  1.1.0
+
+新锁定、切换或重新锁定远程目标时，默认以武器的一倍最大射程为限。已锁定的目标跑出范围后仍可继续攻击。近战、徒手、空开 VATS 和命中率沿用原有规则。锁得到仍可能有距离减伤。
+MCM 的“短射程武器使用原版索敌距离”默认关闭。开启后，索敌距离至少为游戏当前的 VATS 索敌距离，包括其他模组对该设置的修改。已有类似锁敌功能可跳过此文件。两个插件均可独立使用。
+
+安装  |  Installation
+
+仅适用于 Fallout 4 1.10.163，需 F4SE 0.6.23 和对应旧版 Address Library for F4SE Plugins。使用 MO2 安装所需的压缩包，通过 F4SE 启动。仅调整可选插件设置时需要 Mod Configuration Menu。卸载时在 MO2 中停用相应插件。
+
+English  |  Simplified Chinese in-game labels
+
+The main file displays weapon range in meters on native item cards and in the Pip-Boy. Effective range (有效射程) marks the start of damage falloff on guns that lose damage over distance. Maximum range (最大射程) marks the end of falloff with default game settings. Shots can still hit beyond it. For a gun with 60 m effective range, 100 m maximum range and a 50% damage floor, a shot at 80 m retains 75% damage before other modifiers. Custom interfaces may hide the extra row. The main file only changes the display.
+
+Optional VATSWeaponRange limits new ranged locks and target switches to one maximum weapon range. Existing locks can continue beyond it. Melee and unarmed targeting are unchanged. The optional MCM switch uses the current game targeting distance as a minimum for short-range weapons (off by default). Skip this file if you already use similar targeting changes. Either plugin works on its own.
+
+Fallout 4 1.10.163 only. Requires F4SE 0.6.23 and the matching Address Library for F4SE Plugins. Install your chosen archives with MO2 and launch through F4SE. Mod Configuration Menu is only needed to change the optional setting. Disable the corresponding mod in MO2 to remove it.
+
+Credits  |  F4SE, Address Library for F4SE Plugins, CommonLibF4 and its contributors.
