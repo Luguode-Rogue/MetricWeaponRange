@@ -45,6 +45,7 @@ struct Ranges {
     float displayed{};
     float start{};
     bool decreases{};
+    bool isGun{};
 };
 
 // OG 1.10.163: mirror 661DD0 using the live weights (3729EB8/3729ED0).
@@ -54,6 +55,11 @@ struct Ranges {
 Ranges measure(const Item* item)
 {
     if (!item->object) return {};
+    using Data = RE::TESObjectWEAP::InstanceData;
+    const auto* weapon = static_cast<const RE::TESObjectWEAP*>(item->object);
+    const Data* data = item->instanceData ?
+        static_cast<const Data*>(item->instanceData.get()) : &weapon->weaponData;
+    if (data->type != RE::WEAPON_TYPE::kGun) return {};
     static REL::Relocation<RE::Actor**> player{REL::ID(303410)}; // 661DE5
     static REL::Relocation<const float*> minWeight{REL::ID(679928)};
     static REL::Relocation<const float*> maxWeight{REL::ID(1337328)};
@@ -62,14 +68,10 @@ Ranges measure(const Item* item)
         RE::BGSEntryPoint::HandleEntryPoint(RE::BGSEntryPoint::ENTRY_POINT::kModGunRangeMult,
             *player, item, &mult);
     }
-    using Data = RE::TESObjectWEAP::InstanceData;
-    const auto* weapon = static_cast<const RE::TESObjectWEAP*>(item->object);
-    const Data* data = item->instanceData ?
-        static_cast<const Data*>(item->instanceData.get()) : &weapon->weaponData;
     const float start = data->minRange * mult;
     const float end = data->maxRange * mult;
     const float shown = (end * *maxWeight + start * *minWeight) / displayScale / unitsPerMetre;
-    return {shown, start / unitsPerMetre, data->outOfRangeDamageMult < 1.0f};
+    return {shown, start / unitsPerMetre, data->outOfRangeDamageMult < 1.0f, true};
 }
 
 // The range sort comparator needs only the original scalar.
@@ -94,6 +96,7 @@ void cardRows(Value* rows, Value* scratch, const Key* key, Value* value,
 {
     static REL::Relocation<decltype(&cardRows)> add{REL::Offset(0xAF17C0)};
     const auto pair = card;
+    if (!pair.viewed.isGun) return;
     add(rows, scratch, key, value, difference, low, high);
     if (!pair.viewed.decreases) return;
     const Key text(falloffLabel);
@@ -107,6 +110,8 @@ void* pipRows(void* owner, const Key* key, float value, void* rows)
 {
     static REL::Relocation<decltype(&pipRows)> add{REL::Offset(0xC0F460)};
     const auto range = pip;
+    // OG C0EAB1 starts the next stat without consuming the return value.
+    if (!range.isGun) return nullptr;
     auto* original = add(owner, key, value, rows);
     if (range.decreases) {
         const Key text(falloffLabel);
@@ -171,7 +176,7 @@ bool install()
 
 extern "C" __declspec(dllexport) bool F4SEPlugin_Query(const F4SE::QueryInterface* api, F4SE::PluginInfo* info)
 {
-    *info = {F4SE::PluginInfo::kVersion, name, 3};
+    *info = {F4SE::PluginInfo::kVersion, name, 4};
     return supported(api);
 }
 
@@ -180,6 +185,6 @@ extern "C" __declspec(dllexport) bool F4SEPlugin_Load(const F4SE::LoadInterface*
     if (!supported(api)) return false;
     F4SE::Init(api, F4SE::InitInfo{.trampoline=true, .trampolineSize=256, .hook=false});
     if (!install()) return false;
-    REX::INFO("{} 1.1.1 installed on 1.10.163", name);
+    REX::INFO("{} 1.1.2 installed on 1.10.163", name);
     return true;
 }

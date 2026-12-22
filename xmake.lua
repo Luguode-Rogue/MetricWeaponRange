@@ -5,7 +5,7 @@ set_runtimes("MT")
 add_rules("mode.releasedbg")
 includes("vendor/commonlibf4")
 set_project("MetricWeaponRange")
-set_version("1.1.1")
+set_version("1.1.2")
 
 target("MetricWeaponRange")
     set_kind("shared")
